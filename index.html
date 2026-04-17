@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>UED Heritage Path</title>
+
+<style>
+body {font-family: Arial; margin: 0; background: #f4f6f9;}
+nav {background: #0d47a1; padding: 10px; color: white; display: flex; justify-content: space-around;}
+nav button {background: none; color: white; border: none; font-size: 16px; cursor: pointer;}
+
+.section {display: none; padding: 20px;}
+.active {display: block;}
+
+.card {background: white; padding: 15px; border-radius: 12px; margin: 10px 0; cursor: pointer; transition: 0.2s;}
+.card:hover {transform: scale(1.03);}
+
+.hero {text-align: center; padding: 40px; background: linear-gradient(135deg,#1976d2,#42a5f5); color: white;}
+
+.slider-container {position: relative; height: 200px;}
+.slider-container img {position: absolute; width: 100%; height: 200px; object-fit: cover;}
+#after {clip-path: inset(0 50% 0 0);}
+
+.chatbox {
+position: fixed; bottom: 10px; right: 10px;
+width: 250px; background: white; border-radius: 10px;
+padding: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+.chatbox input {width: 100%; padding: 5px;}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <button onclick="show('home')">Trang chủ</button>
+  <button onclick="show('heritage')">Con đường di sản</button>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="section active">
+
+<div class="hero">
+  <h1>UED Heritage Path</h1>
+  <p>Biến mỗi mã QR thành một câu chuyện di sản</p>
+</div>
+
+<div class="card">
+<h2>Giới thiệu</h2>
+<p>Dự án số hóa di sản Đà Nẵng bằng QR code, storytelling và podcast. Không cần tải app, chỉ cần quét mã là trải nghiệm.</p>
+</div>
+
+<div class="card">
+<h2>Điểm nổi bật</h2>
+<ul>
+<li>Không cần tải app</li>
+<li>Podcast kể chuyện</li>
+<li>So sánh Xưa – Nay</li>
+<li>Bản đồ di sản</li>
+</ul>
+</div>
+
+</div>
+
+<!-- HERITAGE -->
+<div id="heritage" class="section">
+
+<h2>📍 Con đường di sản Đà Nẵng</h2>
+
+<div class="card" onclick="openDetail('gom')"><h3>Làng gốm Thanh Hà</h3></div>
+<div class="card" onclick="openDetail('cham')"><h3>Bảo tàng Chăm</h3></div>
+<div class="card" onclick="openDetail('nguHanhSon')"><h3>Ngũ Hành Sơn</h3></div>
+<div class="card" onclick="openDetail('haiVan')"><h3>Đèo Hải Vân</h3></div>
+<div class="card" onclick="openDetail('linhUng')"><h3>Chùa Linh Ứng</h3></div>
+<div class="card" onclick="openDetail('sonTra')"><h3>Bán đảo Sơn Trà</h3></div>
+<div class="card" onclick="openDetail('hanRiver')"><h3>Sông Hàn</h3></div>
+<div class="card" onclick="openDetail('dragonBridge')"><h3>Cầu Rồng</h3></div>
+<div class="card" onclick="openDetail('myKhe')"><h3>Biển Mỹ Khê</h3></div>
+<div class="card" onclick="openDetail('baNa')"><h3>Bà Nà Hills</h3></div>
+
+</div>
+
+<!-- DETAIL -->
+<div id="detail" class="section">
+
+<button onclick="show('heritage')">← Quay lại</button>
+
+<h1 id="title"></h1>
+
+<button onclick="toggleSilent()">🔇 Silent Mode</button>
+
+<div class="slider-container">
+  <img id="before">
+  <img id="after">
+</div>
+
+<input type="range" min="0" max="100" value="50" oninput="slide(this.value)">
+
+<p id="desc"></p>
+
+<audio id="audio" controls></audio>
+
+<h3>🗺️ Bản đồ</h3>
+<iframe 
+src="https://www.google.com/maps/d/u/0/embed?mid=1c9Wm9ch64W_VY1oN2br8BOJYIh18lIU"
+width="100%" height="300">
+</iframe>
+
+</div>
+
+<!-- CHATBOT -->
+<div class="chatbox">
+<b>Chatbot</b>
+<div id="chatlog">Xin chào! Hỏi mình về di sản nhé 👋</div>
+<input placeholder="Nhập..." onkeydown="chat(event)">
+</div>
+
+<script>
+let silent = false;
+
+const data = {
+gom:{title:"Làng gốm Thanh Hà",desc:"Làng gốm hơn 500 năm tuổi.",before:"https://upload.wikimedia.org/wikipedia/commons/0/0b/Thanh_Ha_pottery.jpg",after:"https://upload.wikimedia.org/wikipedia/commons/0/0b/Thanh_Ha_pottery.jpg",audio:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"},
+cham:{title:"Bảo tàng Chăm",desc:"Nơi lưu giữ nghệ thuật Chăm Pa.",before:"https://upload.wikimedia.org/wikipedia/commons/6/6e/Cham_Museum_Danang.jpg",after:"https://upload.wikimedia.org/wikipedia/commons/6/6e/Cham_Museum_Danang.jpg",audio:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"},
+nguHanhSon:{title:"Ngũ Hành Sơn",desc:"Quần thể núi đá linh thiêng.",before:"https://upload.wikimedia.org/wikipedia/commons/3/3f/Marble_Mountains.jpg",after:"https://upload.wikimedia.org/wikipedia/commons/3/3f/Marble_Mountains.jpg",audio:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"},
+haiVan:{title:"Đèo Hải Vân",desc:"Thiên hạ đệ nhất hùng quan.",before:"https://upload.wikimedia.org/wikipedia/commons/5/5d/Hai_Van_Pass.jpg",after:"https://upload.wikimedia.org/wikipedia/commons/5/5d/Hai_Van_Pass.jpg",audio:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3"},
+linhUng:{title:"Chùa Linh Ứng",desc:"Nổi tiếng với tượng Quan Âm.",before:"https://upload.wikimedia.org/wikipedia/commons/f/f2/Linh_Ung_Pagoda.jpg",after:"https://upload.wikimedia.org/wikipedia/commons/f/f2/Linh_Ung_Pagoda.jpg",audio:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3"},
+sonTra:{title:"Bán đảo Sơn Trà",desc:"Khu bảo tồn thiên nhiên.",before:"https://upload.wikimedia.org/wikipedia/commons/4/4c/Son_Tra.jpg",after:"https://upload.wikimedia.org/wikipedia/commons/4/4c/Son_Tra.jpg",audio:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3"},
+hanRiver:{title:"Sông Hàn",desc:"Biểu tượng Đà Nẵng.",before:"https://upload.wikimedia.org/wikipedia/commons/1/1b/Han_River.jpg",after:"https://upload.wikimedia.org/wikipedia/commons/1/1b/Han_River.jpg",audio:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3"},
+dragonBridge:{title:"Cầu Rồng",desc:"Cầu phun lửa nổi tiếng.",before:"https://upload.wikimedia.org/wikipedia/commons/3/3a/Dragon_Bridge.jpg",after:"https://upload.wikimedia.org/wikipedia/commons/3/3a/Dragon_Bridge.jpg",audio:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3"},
+myKhe:{title:"Biển Mỹ Khê",desc:"Một trong những bãi biển đẹp nhất.",before:"https://upload.wikimedia.org/wikipedia/commons/5/5f/My_Khe_Beach.jpg",after:"https://upload.wikimedia.org/wikipedia/commons/5/5f/My_Khe_Beach.jpg",audio:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3"},
+baNa:{title:"Bà Nà Hills",desc:"Nổi tiếng với Cầu Vàng.",before:"https://upload.wikimedia.org/wikipedia/commons/6/6b/Golden_Bridge.jpg",after:"https://upload.wikimedia.org/wikipedia/commons/6/6b/Golden_Bridge.jpg",audio:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3"}
+};
+
+function show(id){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function openDetail(id){
+let d=data[id];
+show('detail');
+document.getElementById('title').innerText=d.title;
+document.getElementById('desc').innerText=d.desc;
+document.getElementById('before').src=d.before;
+document.getElementById('after').src=d.after;
+let audio=document.getElementById('audio');
+audio.src=d.audio;
+audio.style.display=silent?"none":"block";
+}
+
+function toggleSilent(){
+silent=!silent;
+document.getElementById('audio').style.display=silent?"none":"block";
+}
+
+function slide(val){
+document.getElementById("after").style.clipPath=`inset(0 ${100-val}% 0 0)`;
+}
+
+function chat(e){
+if(e.key==="Enter"){
+let t=e.target.value;
+let r="Hãy hỏi về di sản nhé!";
+if(t.includes("gốm")) r="Làng gốm Thanh Hà hơn 500 năm.";
+if(t.includes("Chăm")) r="Bảo tàng Chăm rất nổi tiếng.";
+document.getElementById("chatlog").innerHTML+=`<br><b>Bạn:</b> ${t}<br><b>Bot:</b> ${r}`;
+e.target.value="";
+}
+}
+</script>
+
+</body>
+</html>
